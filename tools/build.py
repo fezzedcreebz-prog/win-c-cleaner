@@ -47,9 +47,10 @@ TOP_FILES = [
     "VERSION",
     "pyproject.toml",
     ".gitignore",
+    ".gitattributes",
 ]
 
-DIRS = ["docs", "examples", "scripts", "tests", "tools"]
+DIRS = ["docs", "examples", "scripts", "tests", "tools", ".github"]
 
 # 生成的、不该进发布包的东西
 EXCLUDE_NAMES = {"preview.html", "__pycache__", "reports", "dist", ".git"}
