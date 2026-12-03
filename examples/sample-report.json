@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "tool": "win-cleanup",
+  "scan_time": "2026-12-03 10:48:53",
+  "drive": "C:",
+  "is_admin": false,
+  "storage": {
+    "media": "ssd",
+    "trim": true,
+    "reboot_pending": true
+  },
+  "disk": {
+    "total_gb": 120.0,
+    "free_gb": 37.76,
+    "used_percent": 68.5
+  },
+  "items": [
+    {
+      "name": "Windows 更新缓存",
+      "path": "C:\\Windows\\SoftwareDistribution\\Download",
+      "size_gb": null,
+      "category": "system_temp",
+      "safe_to_delete": "uncertain",
+      "needs_admin": true,
+      "reason": "需要管理员权限才能查看大小和删除",
+      "impact": "已安装的更新不受影响，下次更新会重新下载"
+    },
+    {
+      "name": "系统临时文件",
+      "path": "C:\\Windows\\Temp",
+      "size_gb": null,
+      "category": "system_temp",
+      "safe_to_delete": "uncertain",
+      "needs_admin": true,
+      "reason": "需要管理员权限才能查看大小和删除",
+      "impact": "系统产生的临时文件，被占用的会跳过"
+    },
+    {
+      "name": "系统升级残留包",
+      "path": "C:\\$Windows.~BT",
+      "size_gb": null,
+      "category": "system_temp",
+      "safe_to_delete": "uncertain",
+      "needs_admin": true,
+      "reason": "需要管理员权限才能查看大小和删除",
+      "impact": "上次大版本升级的安装包，删掉等于放弃这次待装升级"
+    }
+  ],
+  "notes": [
+    "浏览器缓存（Chrome/Edge/国产浏览器）默认不清理：它们位于 User Data 目录内，而该目录同时存放收藏夹与密码，按 R4 一律不碰。需要清浏览器缓存请在浏览器设置里清。",
+    "C:\\$Windows.~BT 删除后，如果系统仍在推送该升级，Windows 会重新下载（可能几天后再次出现）。"
+  ],
+  "summary": {
+    "safe_count": 0,
+    "uncertain_count": 3,
+    "safe_total_gb": 0,
+    "uncertain_total_gb": 0
+  }
+}

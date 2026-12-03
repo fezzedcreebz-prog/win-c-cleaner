@@ -1,0 +1,103 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (py${{ matrix.python-version }})
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: 显示环境
+        shell: pwsh
+        run: |
+          python --version
+          [System.Environment]::OSVersion.VersionString
+
+      - name: 版本号一致性
+        run: python tools/check_version.py
+
+      - name: 语法检查
+        run: python -m compileall -q scripts tools tests
+
+      - name: 安全规则测试
+        run: python tests/test_safety.py
+
+      - name: 红队测试
+        run: python tests/test_adversarial.py
+
+      - name: 定向风险测试（中文路径 / 超大目录 / 非管理员 / 篡改报告）
+        run: python tests/test_focus.py
+
+      - name: 并发与进度测试
+        run: python tests/test_concurrency.py
+
+      - name: 打包
+        run: python tools/build.py
+
+      - name: 校验产物
+        run: python tools/build.py --check
+
+      - name: 上传产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: win-cleanup-py${{ matrix.python-version }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    name: release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 校验版本与 tag 一致
+        shell: bash
+        run: |
+          v=$(cat VERSION | tr -d '[:space:]')
+          tag=${GITHUB_REF_NAME#v}
+          echo "VERSION=$v TAG=$tag"
+          if [ "$v" != "$tag" ]; then
+            echo "::error::VERSION($v) 与 tag($tag) 不一致"
+            exit 1
+          fi
+
+      - name: 打包
+        run: python tools/build.py
+
+      - name: 发布 Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/win-cleanup-*.zip
+            dist/win-cleanup-*.tar.gz
+            dist/SHA256SUMS.txt
+          generate_release_notes: true

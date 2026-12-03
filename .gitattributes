@@ -1,0 +1,13 @@
+# 统一换行符，避免 Windows/Linux 来回改成整文件 diff
+* text=auto eol=lf
+
+# Windows 批处理必须是 CRLF，否则某些老命令解析会出问题
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+*.ps1  text eol=crlf
+
+# 二进制
+*.zip  binary
+*.gz   binary
+*.png  binary
+*.ico  binary
