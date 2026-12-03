@@ -119,8 +119,14 @@ def delete_block(chosen: list[str]) -> str:
         path = t["path"]
         lines.append(f'echo   处理：{t["label"]}')
         if t["mode"] == "whole":
+            # rd /s /q 删几十万个小文件极慢（实测 36 GB 要一小时）。
+            # robocopy 用空目录镜像清空，同样的量只要几分钟。
             lines.append(f'if exist "{path}" (')
+            lines.append(f'    md "%TEMP%\\_wc_empty" 2>nul')
+            lines.append(f'    robocopy "%TEMP%\\_wc_empty" "{path}" /MIR /R:0 /W:0 '
+                         f'/NFL /NDL /NJH /NJS /NP >> "%LOG%" 2>&1')
             lines.append(f'    rd /s /q "{path}" >> "%LOG%" 2>&1')
+            lines.append(f'    rd /s /q "%TEMP%\\_wc_empty" >nul 2>&1')
             lines.append(f'    if exist "{path}" (echo DELETE_FAILED {key} >> "%LOG%") '
                          f'else (echo DELETE_OK {key} >> "%LOG%")')
             lines.append(") else (")

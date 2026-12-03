@@ -18,6 +18,15 @@
   - `test` 任务：Windows × Python 3.11/3.12/3.13 矩阵，跑四套测试（116 项）→ 打包 → 上传产物
   - `release` 任务：打 `v*` tag 时校验 VERSION 与 tag 一致，自动建 Release 并附产物
 
+### 改进（真机实测后）
+
+- **非管理员也能估算系统目录体积**：原来对 `Windows.old` 这类目录只输出"需管理员查看"，
+  而它恰恰是最大的一块（实测 36.96 GB）。现在尽力扫描并标注"这是普通权限能读到的部分"
+- **报告末尾直接给下一步命令**：需要管理员的项目会自动提示
+  `python scripts/make_admin_bat.py --targets old_windows`
+- **管理员脚本改用 robocopy**：`rd /s /q` 删几十万小文件极慢（实测 36 GB 跑 40 分钟还剩 18 GB），
+  改成空目录镜像后 **3 分钟删完**
+
 ### 修复
 
 - **CI 上因控制台编码崩溃**：GitHub Actions 的 Windows runner 默认不是 UTF-8 控制台，

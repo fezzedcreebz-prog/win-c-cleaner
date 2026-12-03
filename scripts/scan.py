@@ -28,6 +28,14 @@ MAX_DEPTH = 4
 MIN_CACHE_MB = 50
 MIN_LEFTOVER_MB = 200
 
+# 路径 -> make_admin_bat.py 里的目标名（用于报告里给出下一步命令）
+ADMIN_TARGET_KEYS = {
+    r"C:\Windows\SoftwareDistribution\Download": "update_cache",
+    r"C:\Windows\Temp": "windows_temp",
+    r"C:\$Windows.~BT": "upgrade_leftover",
+    r"C:\Windows.old": "old_windows",
+}
+
 
 def known_targets() -> list[dict]:
     """固定的系统级清理目标。"""
@@ -85,16 +93,32 @@ def scan_known_targets(is_admin: bool) -> list[dict]:
             continue
 
         if t["needs_admin"] and not is_admin:
-            results.append({
-                "name": t["name"],
-                "path": path,
-                "size_gb": None,
-                "category": t["category"],
-                "safe_to_delete": "uncertain",
-                "needs_admin": True,
-                "reason": "需要管理员权限才能查看大小和删除",
-                "impact": t["impact"],
-            })
+            # 没有管理员权限也尽力测一下：很多目录其实能读到一部分（比如 Windows.old），
+            # 只报"需管理员查看"会让用户误以为这里没什么东西。
+            size, _ = common.dir_size(path, max_files=50000)
+            if size > 10 * 1024 * 1024:
+                results.append({
+                    "name": t["name"],
+                    "path": path,
+                    "size_gb": common.bytes_to_gb(size),
+                    "size_estimated": True,
+                    "category": t["category"],
+                    "safe_to_delete": "uncertain",
+                    "needs_admin": True,
+                    "reason": "需要管理员权限才能删除；上面的体积是普通权限能读到的部分，实际可能更大",
+                    "impact": t["impact"],
+                })
+            else:
+                results.append({
+                    "name": t["name"],
+                    "path": path,
+                    "size_gb": None,
+                    "category": t["category"],
+                    "safe_to_delete": "uncertain",
+                    "needs_admin": True,
+                    "reason": "需要管理员权限才能查看大小和删除",
+                    "impact": t["impact"],
+                })
             continue
 
         size, estimated = common.dir_size(path)
@@ -303,6 +327,26 @@ def render_markdown(report: dict) -> str:
         "> 系统盘为 SSD 且开启 TRIM 时，删掉的文件无法恢复。拿不准的别删。",
         "",
     ]
+
+    admin_targets = sorted({
+        ADMIN_TARGET_KEYS[i["path"]]
+        for i in report["items"]
+        if i.get("needs_admin") and i.get("path") in ADMIN_TARGET_KEYS
+    })
+    if admin_targets:
+        lines += [
+            "## 下一步：需要管理员的部分",
+            "",
+            "上面标了「需管理员」的项目，用普通权限删不掉。生成一个右键脚本：",
+            "",
+            "```bash",
+            "python scripts/make_admin_bat.py --targets " + ",".join(admin_targets),
+            "```",
+            "",
+            "然后在 `reports/` 里找到 `admin_cleanup_*.bat`，**右键 → 以管理员身份运行**。",
+            "",
+        ]
+
     return "\n".join(lines)
 
 
