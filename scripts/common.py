@@ -18,6 +18,14 @@ import sys
 import time
 import winreg
 
+# 控制台编码兜底：GitHub Actions 的 Windows runner 默认不是 UTF-8，
+# 一打印中文就 UnicodeEncodeError。这里强制把标准输出改成 UTF-8。
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 # ============================================================
 # 一、路径规范化与父子判断
 # ============================================================

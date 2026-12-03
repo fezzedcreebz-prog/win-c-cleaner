@@ -25,6 +25,13 @@ import sys
 import tarfile
 import zipfile
 
+# 同 common.py：Windows CI 控制台默认非 UTF-8，打印中文会崩
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(ROOT, "dist")
 PREFIX = "win-cleanup"

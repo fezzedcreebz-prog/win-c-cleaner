@@ -18,6 +18,13 @@
   - `test` 任务：Windows × Python 3.11/3.12/3.13 矩阵，跑四套测试（116 项）→ 打包 → 上传产物
   - `release` 任务：打 `v*` tag 时校验 VERSION 与 tag 一致，自动建 Release 并附产物
 
+### 修复
+
+- **CI 上因控制台编码崩溃**：GitHub Actions 的 Windows runner 默认不是 UTF-8 控制台，
+  `check_version.py` 打印中文时抛 `UnicodeEncodeError`，三个 Python 版本的 CI 全挂在这一步。
+  修法：所有入口脚本在启动时 `sys.stdout.reconfigure(encoding="utf-8", errors="replace")`，
+  并在 workflow 里加 `PYTHONIOENCODING=utf-8`、`PYTHONUTF8=1` 双保险
+
 ### 说明
 
 **这不是一个 pip 包。** 它靠目录相对路径运行（`scripts/*.py` 会 `sys.path.insert` 找同目录的

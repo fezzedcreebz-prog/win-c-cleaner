@@ -19,6 +19,13 @@ import html
 import os
 import re
 
+# 控制台编码兜底（同 common.py）
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 DOCS = [
     ("README.md", "给用户看"),
     ("SKILL.md", "给 AI 助手看"),
