@@ -24,6 +24,11 @@
   `check_version.py` 打印中文时抛 `UnicodeEncodeError`，三个 Python 版本的 CI 全挂在这一步。
   修法：所有入口脚本在启动时 `sys.stdout.reconfigure(encoding="utf-8", errors="replace")`，
   并在 workflow 里加 `PYTHONIOENCODING=utf-8`、`PYTHONUTF8=1` 双保险
+- **Python 3.11 编译失败**：`tools/md2html.py` 在 f-string 表达式里写了反斜杠（`re.sub(r'^\d+\.\s', ...)`），
+  这是 Python 3.12 才允许的语法。已把正则提取到变量
+- **测试假设了非管理员环境**：GitHub Actions 的 Windows runner 本身以管理员运行，
+  `test_focus.py` 里"非管理员应被拒绝"的断言必然失败。改成按当前身份分支：
+  管理员下验证"能正常执行"，非管理员下验证"被拒绝"
 
 ### 说明
 

@@ -170,7 +170,9 @@ def convert(md: str) -> str:
             if not in_list:
                 out.append("<ul>")
                 in_list = True
-            out.append(f"<li>{inline(re.sub(r'^\d+\.\s', '', stripped))}</li>")
+            # 注意：反斜杠不能直接写在 f-string 的表达式里（Python 3.12 才允许）
+            item_text = re.sub(r"^\d+\.\s", "", stripped)
+            out.append(f"<li>{inline(item_text)}</li>")
             i += 1
             continue
 
